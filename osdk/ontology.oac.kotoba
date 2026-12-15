@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3510
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gridtransmissiondistribution.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3510")
+  (:iri-base "https://itonami.cloud/ns/grid-transmission-distribution#")
+
+  (class :grid-transmission-distribution/Substation
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/substationCode :grid-transmission-distribution/voltageLevelKv :grid-transmission-distribution/capacityMva :grid-transmission-distribution/commissionDate :grid-transmission-distribution/isActive])
+    (:invariant "A substation must have a valid voltageLevelKv and capacityMva before isActive can be set to true.")
+    (:meaning "Enforces voltage and capacity limits on substation operations and validates commissioning state transitions."))
+
+  (class :grid-transmission-distribution/DistributionFeeder
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/feederCode :grid-transmission-distribution/parentSubstationId :grid-transmission-distribution/lengthKm :grid-transmission-distribution/maxLoadKw :grid-transmission-distribution/lastInspectionDate])
+    (:invariant "The sum of maxLoadKw across all feeders from a substation must not exceed the substation's capacityMva.")
+    (:meaning "Distributes load across feeders originating from a common substation to prevent overloading."))
+
+  (class :grid-transmission-distribution/CustomerMeter
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/meterSerial :grid-transmission-distribution/meterType :grid-transmission-distribution/installationDate :grid-transmission-distribution/isSmartMeter :grid-transmission-distribution/currentReadingKwh])
+    (:invariant "A meter with isSmartMeter=true must have a meterType in the smart-meter enumeration.")
+    (:meaning "Validates meter installation records and ensures smart meter capability flags are consistent with meter type."))
+
+  (class :grid-transmission-distribution/ServiceConnection
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/connectionStatus :grid-transmission-distribution/provisionDate :grid-transmission-distribution/disconnectionDate :grid-transmission-distribution/identityVerified :grid-transmission-distribution/tariffCode])
+    (:invariant "connectionStatus cannot be 'active' unless identityVerified is true.")
+    (:meaning "Guards the service connection lifecycle ensuring identity verification precedes energization."))
+
+  (class :grid-transmission-distribution/OutageEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/outageStartTime :grid-transmission-distribution/outageEndTime :grid-transmission-distribution/affectedCustomers :grid-transmission-distribution/causeCode :grid-transmission-distribution/restorationReported])
+    (:invariant "restorationReported can only be true when outageEndTime is non-null.")
+    (:meaning "Maintains an auditable record of outage events from detection through restoration reporting."))
+
+  (class :grid-transmission-distribution/GridOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:grid-transmission-distribution/DomainGovernedArtifact])
+    (:primary-key :grid-transmission-distribution/entityId)
+    (:required [:grid-transmission-distribution/entityId :grid-transmission-distribution/operatorName :grid-transmission-distribution/licenseNumber :grid-transmission-distribution/assignedRegion :grid-transmission-distribution/certificationLevel :grid-transmission-distribution/lastActiveDate])
+    (:invariant "licenseNumber must be non-empty and certificationLevel must be a recognized tier before lastActiveDate is recorded.")
+    (:meaning "Ensures each grid operator is assigned to exactly one geographic region and holds a valid license."))
+
+  (relation :grid-transmission-distribution/feederOriginatesFromSubstation
+    (:from :grid-transmission-distribution/DistributionFeeder)
+    (:to :grid-transmission-distribution/Substation)
+    (:foreign-key :grid-transmission-distribution/entityId))
+
+  (relation :grid-transmission-distribution/serviceConnectionServesMeter
+    (:from :grid-transmission-distribution/ServiceConnection)
+    (:to :grid-transmission-distribution/CustomerMeter)
+    (:foreign-key :grid-transmission-distribution/entityId))
+
+  (relation :grid-transmission-distribution/outageAffectsFeeder
+    (:from :grid-transmission-distribution/OutageEvent)
+    (:to :grid-transmission-distribution/DistributionFeeder)
+    (:foreign-key :grid-transmission-distribution/entityId))
+
+  (relation :grid-transmission-distribution/operatorManagesSubstation
+    (:from :grid-transmission-distribution/GridOperator)
+    (:to :grid-transmission-distribution/Substation)
+    (:foreign-key :grid-transmission-distribution/entityId))
+
+  (relation :grid-transmission-distribution/serviceConnectionOnFeeder
+    (:from :grid-transmission-distribution/ServiceConnection)
+    (:to :grid-transmission-distribution/DistributionFeeder)
+    (:foreign-key :grid-transmission-distribution/entityId))
+
+  (action :grid-transmission-distribution/provision-new-service
+    (:target :grid-transmission-distribution/ServiceConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and energize a new service connection after identity verification and tariff assignment."))
+
+  (action :grid-transmission-distribution/log-outage-event
+    (:target :grid-transmission-distribution/OutageEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new outage event with cause classification and affected feeder linkage."))
+
+  (action :grid-transmission-distribution/restore-outage
+    (:target :grid-transmission-distribution/OutageEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an ongoing outage as restored and record the restoration timestamp."))
+
+  (action :grid-transmission-distribution/verify-service-identity
+    (:target :grid-transmission-distribution/ServiceConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirm that the applicant identity meets regulatory verification requirements for service provisioning."))
+
+  (action :grid-transmission-distribution/disconnect-service
+    (:target :grid-transmission-distribution/ServiceConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "De-energize and suspend a service connection per disconnection protocol."))
+
+)
