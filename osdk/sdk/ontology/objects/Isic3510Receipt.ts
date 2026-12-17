@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Substation } from './Substation.js';
+import type { Isic3510SchemeEntry } from './Isic3510SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace GridOperator {
+export namespace Isic3510Receipt {
   export type PropertyKeys =
-    | 'assignedRegion'
-    | 'certificationLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastActiveDate'
-    | 'licenseNumber'
-    | 'operatorName'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly substationRecords: Substation.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic3510SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedRegion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignedRegion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CertificationLevel'
-     */
-    readonly certificationLevel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +58,6 @@ export namespace GridOperator {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +70,39 @@ export namespace GridOperator {
     /**
      *   property status: active
      *
-     *   display name: 'LastActiveDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastActiveDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LicenseNumber'
+     *   display name: 'ReceiptId'
      */
-    readonly licenseNumber: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'OperatorName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly operatorName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace GridOperator {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<GridOperator, GridOperator.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic3510Receipt, Isic3510Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GridOperator.Props = keyof GridOperator.Props,
-  > = $Osdk.Instance<GridOperator, OPTIONS, K>;
+    K extends keyof Isic3510Receipt.Props = keyof Isic3510Receipt.Props,
+  > = $Osdk.Instance<Isic3510Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GridOperator.Props = keyof GridOperator.Props,
+    K extends keyof Isic3510Receipt.Props = keyof Isic3510Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface GridOperator extends $ObjectTypeDefinition {
+export interface Isic3510Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'GridOperator';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic3510Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: GridOperator.ObjectSet;
-    props: GridOperator.Props;
-    linksType: GridOperator.Links;
-    strictProps: GridOperator.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'GridOperator';
-    description: 'A licensed operator or crew responsible for monitoring, maintaining, and restoring grid transmission and distribution assets.';
-    displayName: 'Grid Operator';
+    objectSet: Isic3510Receipt.ObjectSet;
+    props: Isic3510Receipt.Props;
+    linksType: Isic3510Receipt.Links;
+    strictProps: Isic3510Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic3510Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-3510.';
+    displayName: 'ISIC-3510 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,24 @@ export interface GridOperator extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      substationRecords: $ObjectMetadata.Link<Substation, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic3510SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedRegion'
+       *   display name: 'CanonicalTargetId'
        */
-      assignedRegion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CertificationLevel'
-       */
-      certificationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +193,6 @@ export interface GridOperator extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +205,39 @@ export interface GridOperator extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastActiveDate'
+       *   display name: 'OntologyVerificationState'
        */
-      lastActiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LicenseNumber'
+       *   display name: 'ReceiptId'
        */
-      licenseNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorName'
+       *   display name: 'RepositoryAnchorId'
        */
-      operatorName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface GridOperator extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.GridOperator';
+    rid: 'ri.Isic3510Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const GridOperator = {
+export const Isic3510Receipt = {
   type: 'object',
-  apiName: 'GridOperator',
+  apiName: 'Isic3510Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.GridOperator',
+    rid: 'ri.Isic3510Receipt',
   },
-} satisfies GridOperator & { internalDoNotUseMetadata: { rid: string } } as GridOperator;
+} satisfies Isic3510Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic3510Receipt;
