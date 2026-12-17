@@ -1,6 +1,6 @@
-export { CustomerMeter } from './objects/CustomerMeter.js';
-export { DistributionFeeder } from './objects/DistributionFeeder.js';
-export { GridOperator } from './objects/GridOperator.js';
-export { OutageEvent } from './objects/OutageEvent.js';
-export { ServiceConnection } from './objects/ServiceConnection.js';
-export { Substation } from './objects/Substation.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic3510ConceptNode } from './objects/Isic3510ConceptNode.js';
+export { Isic3510CrosswalkEdge } from './objects/Isic3510CrosswalkEdge.js';
+export { Isic3510Receipt } from './objects/Isic3510Receipt.js';
+export { Isic3510SchemeEntry } from './objects/Isic3510SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
